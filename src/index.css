@@ -1,0 +1,20 @@
+:root {
+  --bg:     #EBE0D0;
+  --ink:    #1C1108;
+  --crown:  #5C3A1E;
+  --muted:  #7A6045;
+  --border: rgba(92, 58, 30, 0.18);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Lora', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
