@@ -1,6 +1,9 @@
 import Nav from '../components/Nav'
 import Footer from '../components/Footer'
+import WaitlistForm from '../components/WaitlistForm'
 import logo from '/Logo Transparente.png'
+import { APP_STORE_URL, PLAY_STORE_URL } from '../lib/env'
+import { trackCtaClick } from '../lib/analytics'
 
 const s = {
   hero: {
@@ -64,6 +67,8 @@ const s = {
     padding: '14px 24px', borderRadius: 8,
     border: '1.5px solid rgba(92,58,30,0.18)',
     textDecoration: 'none',
+    background: 'transparent',
+    cursor: 'pointer',
   },
   storeBtnLabel: { textAlign: 'left' },
   storeBtnSmall: { display: 'block', fontSize: 10, color: 'var(--muted)', fontFamily: 'Lora, serif' },
@@ -82,7 +87,34 @@ const PlayIcon = () => (
   </svg>
 )
 
+function StoreButton({ href, icon, availableLabel, storeName }) {
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" style={s.storeBtn}>
+        {icon}
+        <div style={s.storeBtnLabel}>
+          <small style={s.storeBtnSmall}>{availableLabel}</small>
+          <strong style={s.storeBtnStrong}>{storeName}</strong>
+        </div>
+      </a>
+    )
+  }
+
+  return (
+    <a href="#lista-espera" style={s.storeBtn}>
+      {icon}
+      <div style={s.storeBtnLabel}>
+        <small style={s.storeBtnSmall}>Em breve</small>
+        <strong style={s.storeBtnStrong}>{storeName}</strong>
+      </div>
+    </a>
+  )
+}
+
 export default function Home() {
+  const hasAnyStore = Boolean(APP_STORE_URL || PLAY_STORE_URL)
+  const showWaitlist = !APP_STORE_URL || !PLAY_STORE_URL
+
   return (
     <>
       <Nav />
@@ -98,7 +130,7 @@ export default function Home() {
           Hebraico, grego e aramaico explicados em linguagem simples.<br />
           Sem precisar virar teólogo.
         </p>
-        <a href="#download" style={s.cta}>Começar pelo Gênesis</a>
+        <a href="#download" style={s.cta} onClick={trackCtaClick}>Começar pelo Gênesis</a>
         <p style={s.note}>Grátis · iOS e Android</p>
       </section>
 
@@ -125,25 +157,30 @@ export default function Home() {
       <div style={s.sep} />
 
       <section id="download" style={s.download}>
-        <p style={s.sectionLabel}>Disponível agora</p>
-        <h2 style={s.h2}>Baixe gratuitamente</h2>
-        <p style={{ ...s.featureP, textAlign: 'center', marginBottom: 48 }}>iOS e Android. Sem assinatura para começar.</p>
+        <p style={s.sectionLabel}>{hasAnyStore ? 'Disponível agora' : 'Em breve nas lojas'}</p>
+        <h2 style={{ ...s.h2, marginBottom: 24 }}>
+          {hasAnyStore ? 'Baixe gratuitamente' : 'Entre na lista de espera'}
+        </h2>
+        <p style={{ ...s.featureP, textAlign: 'center', marginBottom: 48 }}>
+          {hasAnyStore
+            ? 'iOS e Android. Sem assinatura para começar.'
+            : 'O app ainda não está na App Store nem no Google Play. Deixe seu e-mail e te avisamos quando estiver disponível.'}
+        </p>
         <div style={s.storeRow}>
-          <a href="#" style={s.storeBtn}>
-            <AppleIcon />
-            <div style={s.storeBtnLabel}>
-              <small style={s.storeBtnSmall}>Baixar na</small>
-              <strong style={s.storeBtnStrong}>App Store</strong>
-            </div>
-          </a>
-          <a href="#" style={s.storeBtn}>
-            <PlayIcon />
-            <div style={s.storeBtnLabel}>
-              <small style={s.storeBtnSmall}>Disponível no</small>
-              <strong style={s.storeBtnStrong}>Google Play</strong>
-            </div>
-          </a>
+          <StoreButton
+            href={APP_STORE_URL}
+            icon={<AppleIcon />}
+            availableLabel="Baixar na"
+            storeName="App Store"
+          />
+          <StoreButton
+            href={PLAY_STORE_URL}
+            icon={<PlayIcon />}
+            availableLabel="Disponível no"
+            storeName="Google Play"
+          />
         </div>
+        {showWaitlist ? <WaitlistForm /> : null}
       </section>
 
       <Footer />
